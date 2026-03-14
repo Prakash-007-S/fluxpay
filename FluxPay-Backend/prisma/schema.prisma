@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               String        @id @default(uuid())
+  email            String        @unique
+  password         String
+  phone            String        @unique
+  name             String?
+  country          String        @default("Russia")
+  balance          Float         @default(4250.00)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  
+  sentTransactions     Transaction[] @relation("SenderRelation")
+  receivedTransactions Transaction[] @relation("ReceiverRelation")
+}
+
+model Transaction {
+  id               String   @id @default(uuid())
+  senderId         String
+  receiverId       String?
+  amount           Float
+  fromCurrency     String   @default("RUB")
+  toCurrency       String   @default("INR")
+  convertedAmount  Float?
+  type             String   @default("transfer") // transfer, deposit, withdraw
+  status           String   @default("completed")
+  note             String?
+  createdAt        DateTime @default(now())
+
+  sender           User     @relation("SenderRelation", fields: [senderId], references: [id])
+  receiver         User?    @relation("ReceiverRelation", fields: [receiverId], references: [id])
+}
+
+model OTP {
+  id        String   @id @default(uuid())
+  phone     String
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
